@@ -1,0 +1,12 @@
+{
+  "id": "report-comparison",
+  "requires": {
+    "bins": ["bash", "python3"],
+    "env": ["RUN_ID"]
+  },
+  "inputPath": "/tmp/repository-analysis_${RUN_ID}.json",
+  "outputPath": "/tmp/report-comparison_${RUN_ID}.json",
+  "dependsOn": ["repository-analysis"],
+  "dbWrites": [],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

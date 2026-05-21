@@ -1,0 +1,12 @@
+{
+  "id": "repository-fetch",
+  "requires": {
+    "bins": ["bash", "python3", "git"],
+    "env": ["GITHUB_TOKEN", "RUN_ID"]
+  },
+  "inputPath": "/tmp/repository-intake_${RUN_ID}.json",
+  "outputPath": "/tmp/repository-fetch_${RUN_ID}.json",
+  "dependsOn": ["repository-intake"],
+  "dbWrites": [],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "repository-analysis",
+  "requires": {
+    "bins": ["bash", "python3", "rg", "sed", "file"],
+    "env": ["RUN_ID"]
+  },
+  "inputPath": "/tmp/repository-fetch_${RUN_ID}.json",
+  "outputPath": "/tmp/repository-analysis_${RUN_ID}.json",
+  "dependsOn": ["repository-fetch"],
+  "dbWrites": [],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

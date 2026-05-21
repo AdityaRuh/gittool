@@ -1,0 +1,12 @@
+{
+  "id": "report-storage",
+  "requires": {
+    "bins": ["bash", "python3"],
+    "env": ["PG_CONNECTION_STRING", "RUN_ID"]
+  },
+  "inputPath": "/tmp/report-generation_${RUN_ID}.json",
+  "outputPath": "/tmp/report-storage_${RUN_ID}.json",
+  "dependsOn": ["report-generation"],
+  "dbWrites": ["result_repositories", "result_reports", "result_report_comparisons"],
+  "forbidden": ["raw_sql", "hardcoded_secret"]
+}

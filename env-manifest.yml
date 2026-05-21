@@ -1,0 +1,42 @@
+infrastructure:
+  - key: PG_CONNECTION_STRING
+    label: PostgreSQL connection string
+    required: false
+    secret: true
+    platform_managed: true
+    description: PostgreSQL connection string used by the runtime storage writer.
+  - key: ORG_ID
+    label: Organization ID
+    required: false
+    secret: false
+    platform_managed: true
+    description: "Platform-managed organization identifier for this run."
+  - key: AGENT_ID
+    label: Agent ID
+    required: false
+    secret: false
+    platform_managed: true
+    description: "Platform-managed agent identifier."
+  - key: RUN_ID
+    label: Run ID
+    required: false
+    secret: false
+    platform_managed: true
+    description: "Platform-managed run identifier."
+connector:
+  - key: GITHUB_TOKEN
+    label: GitHub personal access token
+    required: true
+    secret: true
+    platform_managed: false
+    description: "GitHub token used to fetch GitHub repositories, including private repositories when credentials are provided."
+    how_to_get_steps:
+      - "Open https://github.com/settings/tokens in your browser."
+      - Sign in to GitHub if you are asked to log in.
+      - "Click 'Generate new token' and choose the token type your account allows."
+      - Select read access for repositories needed by this agent.
+      - Click the button to create the token.
+      - Copy the token and paste it into the field above.
+    site_url: "https://github.com"
+    provider_doc_url: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens"
+channel: []

@@ -1,0 +1,35 @@
+name: main
+args:
+  run_id:
+    default: $(uuidgen)
+env:
+  RUN_ID: ${run_id}
+  PG_CONNECTION_STRING: ${PG_CONNECTION_STRING}
+  ORG_ID: ${ORG_ID}
+  AGENT_ID: ${AGENT_ID}
+steps:
+  - id: provision-schema
+    run: python3 scripts/data_writer.py provision
+    timeout_ms: 30000
+  - id: repository_intake
+    run: bash skills/repository-intake/scripts/run.sh
+  - id: repository_fetch
+    run: bash skills/repository-fetch/scripts/run.sh
+    stdin: $repository_intake
+  - id: repository_analysis
+    run: bash skills/repository-analysis/scripts/run.sh
+    stdin: $repository_fetch
+  - id: load_prior_report
+    run: "python3 -c 'import json, os, subprocess, sys; payload=json.load(sys.stdin); repo=payload.get(\"repository\") or {}; repo_url=repo.get(\"repository_url\") or repo.get(\"local_path\") or \"\"; source_type=repo.get(\"source_type\") or \"\"; prior={\"has_prior_report\": False}; query_repo=[\"python3\",\"scripts/data_writer.py\",\"query\",\"--table\",\"result_repositories\",\"--limit\",\"1\",\"--order-by\",\"updated_at desc\",\"--where\",json.dumps({\"source_type\": source_type, \"repository_url\": repo_url})]; repo_proc=subprocess.run(query_repo, capture_output=True, text=True); repo_rows=[];\nif repo_proc.returncode==0:\n    try: repo_rows=json.loads(repo_proc.stdout or \"[]\")\n    except Exception: repo_rows=[]\nrepo_row=repo_rows[0] if repo_rows else None\nif repo_row and repo_row.get(\"id\"):\n    query_report=[\"python3\",\"scripts/data_writer.py\",\"query\",\"--table\",\"result_reports\",\"--limit\",\"1\",\"--order-by\",\"created_at desc\",\"--where\",json.dumps({\"repository_id\": repo_row.get(\"id\")})]; report_proc=subprocess.run(query_report, capture_output=True, text=True); report_rows=[];\n    if report_proc.returncode==0:\n        try: report_rows=json.loads(report_proc.stdout or \"[]\")\n        except Exception: report_rows=[]\n    if report_rows:\n        prior={\"has_prior_report\": True, \"repository_id\": repo_row.get(\"id\"), \"prior_report\": report_rows[0]}\nout=dict(payload); out.update(prior); print(json.dumps(out))'"
+    stdin: $repository_analysis
+    timeout_ms: 30000
+  - id: report_comparison
+    run: bash skills/report-comparison/scripts/run.sh
+    stdin: $load_prior_report
+  - id: report_generation
+    run: "python3 -c 'import json, os, subprocess, sys, tempfile; payload=json.load(sys.stdin); comparison_cmd=[\"bash\",\"skills/report-comparison/scripts/run.sh\"]; comparison_proc=subprocess.run(comparison_cmd, input=json.dumps(payload), capture_output=True, text=True); comparison={\"has_prior_report\": False, \"comparison_summary\": \"No prior report available for comparison.\"};\nif comparison_proc.returncode==0 and comparison_proc.stdout.strip():\n    try: comparison=json.loads(comparison_proc.stdout)\n    except Exception: comparison=comparison\npayload[\"comparison\"]=comparison\ngen_proc=subprocess.run([\"bash\",\"skills/report-generation/scripts/run.sh\"], input=json.dumps(payload), capture_output=True, text=True);\nif gen_proc.returncode!=0:\n    sys.stderr.write(gen_proc.stderr)\n    sys.exit(gen_proc.returncode)\nreport=json.loads(gen_proc.stdout or \"{}\")\nout=dict(payload); out[\"report\"]=report; print(json.dumps(out))'"
+    stdin: $load_prior_report
+    timeout_ms: 120000
+  - id: report_storage
+    run: bash skills/report-storage/scripts/run.sh
+    stdin: $report_generation

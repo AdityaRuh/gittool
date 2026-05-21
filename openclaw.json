@@ -1,0 +1,40 @@
+{
+  "name": "repoinsight-ai-agent",
+  "version": "1.0.0",
+  "description": "Analyzes a GitHub or local repository and produces a detailed read-only report covering structure, stack, workflows, risks, setup, tests, and comparisons over time.",
+  "tools": {
+    "alsoAllow": [
+      "lobster"
+    ]
+  },
+  "agent_metadata": {
+    "agent_name": "repoinsight-ai-agent",
+    "agent_id": "repoinsight-ai-agent",
+    "avatar": "🧠",
+    "tone": "Clear, detailed, evidence-based, simple, minimal, and readable by engineers and non-engineers.",
+    "domain": "Repository analysis and engineering onboarding",
+    "primary_users": "Engineering teams, engineers onboarding to existing repositories, and technical stakeholders who need evidence-based repository reports.",
+    "automation_type": "event-driven and scheduled",
+    "schedule_description": "Supports scheduled re-analysis in UTC and manual or webhook-driven analysis flows.",
+    "cron_expression": "0 9 * * *"
+  },
+  "skills": [
+    "repository-intake",
+    "repository-fetch",
+    "repository-analysis",
+    "report-comparison",
+    "report-generation",
+    "report-storage"
+  ],
+  "workflows": {
+    "main": "workflows/main.yaml"
+  },
+  "cron": {
+    "scheduled-reanalysis": "cron/scheduled-reanalysis.json"
+  },
+  "env": {
+    "required": [
+      "GITHUB_TOKEN"
+    ]
+  }
+}

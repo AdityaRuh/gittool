@@ -1,0 +1,16 @@
+{
+  "name": "scheduled-reanalysis",
+  "enabled": true,
+  "schedule": {
+    "kind": "cron",
+    "expr": "0 9 * * *",
+    "tz": "UTC"
+  },
+  "sessionTarget": "isolated",
+  "wakeMode": "now",
+  "payload": {
+    "kind": "agentTurn",
+    "message": "Re-analyze the repository and produce an updated report with historical comparison.",
+    "timeoutSeconds": 600
+  }
+}

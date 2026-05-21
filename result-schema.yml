@@ -1,0 +1,152 @@
+version: "1.0"
+agent_id: "repoinsight-ai-agent"
+
+tables:
+  result_repositories:
+    description: "Stores repository-level metadata for analyzed repositories."
+    writable: true
+    write_mode: upsert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        required: true
+        description: Primary key
+      source_type:
+        type: string
+        required: true
+        description: GitHub or local filesystem
+      repository_name:
+        type: string
+        required: true
+        description: Repository name
+      repository_url:
+        type: string
+        required: true
+        description: GitHub URL or local path reference
+      is_private:
+        type: boolean
+        required: true
+        description: Whether the repository is private
+      metadata:
+        type: jsonb
+        description: Repository metadata
+      run_id:
+        type: string
+        description: Run identifier injected by the runtime writer.
+      computed_at:
+        type: datetime
+        description: Timestamp injected by the runtime writer when the record is stored.
+      created_at:
+        type: datetime
+        required: true
+        description: Record creation time
+      updated_at:
+        type: datetime
+        required: true
+        description: Last update time
+    conflict_columns:
+      - source_type
+      - repository_url
+  result_reports:
+    description: "Stores generated read-only analysis reports."
+    writable: true
+    write_mode: insert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        required: true
+        description: Primary key
+      repository_id:
+        type: uuid
+        required: true
+        description: References result_repositories.id
+      trigger_type:
+        type: string
+        required: true
+        description: "User submit, scheduled re-analysis, or webhook"
+      report_title:
+        type: string
+        required: true
+        description: Report title
+      report_content:
+        type: text
+        required: true
+        description: Detailed combined report
+      project_summary:
+        type: text
+        description: Project summary and purpose
+      tech_stack:
+        type: jsonb
+        description: Tech stack and dependencies
+      architecture_summary:
+        type: text
+        description: Architecture and folder structure
+      workflows_summary:
+        type: text
+        description: Key workflows and entry points
+      code_quality_risks:
+        type: text
+        description: Code quality and risk findings
+      setup_instructions:
+        type: text
+        description: Setup and run instructions found in repo
+      security_findings:
+        type: text
+        description: Security and secrets risk findings
+      testing_cicd_summary:
+        type: text
+        description: Testing and CI/CD overview
+      run_id:
+        type: string
+        description: Run identifier injected by the runtime writer.
+      computed_at:
+        type: datetime
+        description: Timestamp injected by the runtime writer when the record is stored.
+      created_at:
+        type: datetime
+        required: true
+        description: Report creation time
+    conflict_columns:
+      - id
+  result_report_comparisons:
+    description: Stores comparisons between reports over time.
+    writable: true
+    write_mode: insert
+    columns:
+      id:
+        type: uuid
+        primary_key: true
+        required: true
+        description: Primary key
+      repository_id:
+        type: uuid
+        required: true
+        description: References result_repositories.id
+      previous_report_id:
+        type: uuid
+        required: true
+        description: References result_reports.id
+      current_report_id:
+        type: uuid
+        required: true
+        description: References result_reports.id
+      comparison_summary:
+        type: text
+        description: Detailed comparison over time
+      comparison_data:
+        type: jsonb
+        description: Structured comparison data
+      run_id:
+        type: string
+        description: Run identifier injected by the runtime writer.
+      computed_at:
+        type: datetime
+        description: Timestamp injected by the runtime writer when the record is stored.
+      created_at:
+        type: datetime
+        required: true
+        description: Comparison creation time
+    conflict_columns:
+      - id
